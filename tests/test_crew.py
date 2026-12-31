@@ -91,6 +91,15 @@ def test_missing_agent_is_named_and_never_ok(run, start, world):
     assert f"[no answer from: weather]" in result.text
 
 
+def test_unknown_verdict_never_asks_the_model_for_advice(run, start, world):
+    asked = []
+    dead = dead_url()
+    result = run(model_calls_every_tool, lambda facts, llm: asked.append(facts) or "Go for a walk!",
+                 specialists={"air": start("air"), "weather": dead})
+    assert result.verdict == "UNKNOWN" and asked == []
+    assert result.advice_source == "template" and result.advice == crew.FALLBACK["UNKNOWN"]
+
+
 def test_note_reaches_the_advisor(run):
     seen = {}
 

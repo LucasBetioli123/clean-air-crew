@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from clean_air import a2a, weather
 from clean_air.rules import verdict
 
-DEFAULT_MODEL = "openai/qwen2.5:1.5b"  # Qwen2.5 1.5B served by Ollama's OpenAI-compatible API (better advice than 0.5B in evaluation)
+DEFAULT_MODEL = "openai/qwen3:1.7b"  # Qwen3 1.7B served by Ollama's OpenAI-compatible API (the only tested model that called the specialist tools)
 FALLBACK = {
     "OK": "Conditions look fine. Go ahead and take water with you.",
     "CAUTION": "Take breaks and water. If you have a lung or heart condition, ask your doctor before going out.",
@@ -145,13 +145,15 @@ def answer(city, specialists, note="", llm=None):
 
     result, reasons, missing = verdict(results)
     facts = {"city": place["name"], "verdict": result, "reasons": reasons or "none", "note": note or "none"}
-    try:
-        advice = advise(facts, llm)
-        rejected = check_advice(advice)
-    except Exception as error:
-        advice, rejected = "", repr(error)
-        llm_error = llm_error or rejected
-    if rejected:
+    advice, rejected = "", None
+    if result != "UNKNOWN":  # missing data: the model must not reassure, so the fixed text is used
+        try:
+            advice = advise(facts, llm)
+            rejected = check_advice(advice)
+        except Exception as error:
+            advice, rejected = "", repr(error)
+            llm_error = llm_error or rejected
+    if result == "UNKNOWN" or rejected:
         advice_source, advice = "template", FALLBACK[result]
     else:
         advice_source = "model"

@@ -10,8 +10,8 @@ metadata:
   name: llm
   namespace: clean-air
 data:
-  LLM_BASE_URL: "http://LLM_HOST_PLACEHOLDER:11434/v1"
-  LLM_MODEL: "openai/qwen2.5:1.5b"
+  LLM_BASE_URL: "http://ollama:11434/v1"
+  LLM_MODEL: "openai/qwen3:1.7b"
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -179,3 +179,56 @@ spec:
   selector: {app: coordinator}
   ports:
     - port: 8000
+---
+# The model server. Only reachable inside the cluster (ClusterIP, no NodePort, no hostPort).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ollama
+  namespace: clean-air
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: ollama}
+  template:
+    metadata:
+      labels: {app: ollama}
+    spec:
+      automountServiceAccountToken: false
+      volumes:
+        - {name: models, hostPath: {path: /mnt/ollama-models, type: Directory}}
+        - {name: tmp, emptyDir: {}}
+      containers:
+        - name: ollama
+          image: docker.io/ollama/ollama:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: OLLAMA_HOST, value: "0.0.0.0:11434"}
+            - {name: OLLAMA_MODELS, value: /mnt/ollama-models}
+            - {name: HOME, value: /tmp}
+          ports:
+            - containerPort: 11434
+          readinessProbe:
+            tcpSocket: {port: 11434}
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket: {port: 11434}
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 500m, memory: 1Gi}
+            limits: {memory: 3Gi}
+          volumeMounts:
+            - {name: models, mountPath: /mnt/ollama-models}
+            - {name: tmp, mountPath: /tmp}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ollama
+  namespace: clean-air
+spec:
+  type: ClusterIP
+  selector: {app: ollama}
+  ports:
+    - port: 11434
