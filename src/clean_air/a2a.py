@@ -17,9 +17,9 @@ SKILL = "outdoor-check"
 TIMEOUT = 8
 
 
-async def send(agent, message):
+async def send(agent, message, timeout=TIMEOUT * 3):
     """Send one A2A message to an agent (URL or card) and return its reply."""
-    async with httpx.AsyncClient(timeout=TIMEOUT * 3) as http:
+    async with httpx.AsyncClient(timeout=timeout) as http:
         client = await create_client(agent=agent, client_config=ClientConfig(streaming=False, httpx_client=http))
         async for event in client.send_message(SendMessageRequest(message=message)):
             return event.message

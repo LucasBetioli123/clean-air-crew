@@ -33,9 +33,12 @@ def build(role, url):
                          "text/plain")
 
 
+ANSWER_TIMEOUT = 300  # the coordinator waits for the model; one answer takes about a minute on a CPU
+
+
 def ask(url, city, note=""):
     text = f"{city}\n{note}".strip() if note else city
-    reply = asyncio.run(a2a.send(url, new_text_message(text, role=Role.ROLE_USER)))
+    reply = asyncio.run(a2a.send(url, new_text_message(text, role=Role.ROLE_USER), timeout=ANSWER_TIMEOUT))
     return get_message_text(reply)
 
 

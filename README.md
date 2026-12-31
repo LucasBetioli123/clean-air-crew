@@ -66,6 +66,8 @@ Ask from a fourth terminal:
 clean-air ask "Curitiba" --note "I run at 6am and have asthma"
 ```
 
+With the model, one answer takes about a minute on a CPU, so `ask` waits up to five minutes before it gives up.
+
 The `VAR=value command` form is bash syntax. In Windows PowerShell, set the variable first, for example
 `$env:PORT = "8001"`, then run the command.
 
