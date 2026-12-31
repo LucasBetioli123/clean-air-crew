@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" role="img">
+  <title>Specialist consultations made by the model</title>
+  <desc>Bar chart of specialist consultations made by the model out of 22 per evaluation run: qwen2.5 0.5B 0, qwen2.5 1.5B 0, qwen3 1.7B 22. Verdicts were correct in all 11 cases for every model because they come from code.</desc>
+  <style>
+    .t { font: 600 16px sans-serif; fill: #1a1a1a; }
+    .l { font: 14px sans-serif; fill: #2C2C2A; }
+    .v { font: 600 14px sans-serif; fill: #2C2C2A; }
+    .s { font: 12px sans-serif; fill: #5F5E5A; }
+  </style>
+  <rect width="720" height="300" fill="#ffffff"/>
+  <text class="t" x="30" y="34">Specialist consultations made by the model</text>
+  <text class="s" x="30" y="54">Out of 22 possible per run (11 cases × 2 specialists)</text>
+
+  <!-- axis -->
+  <line x1="200" y1="72" x2="200" y2="250" stroke="#B4B2A9" stroke-width="1"/>
+
+  <!-- qwen2.5 0.5B -->
+  <text class="l" x="30" y="114">qwen2.5 0.5B</text>
+  <text class="v" x="212" y="114">0 of 22</text>
+
+  <!-- qwen2.5 1.5B -->
+  <text class="l" x="30" y="174">qwen2.5 1.5B</text>
+  <text class="v" x="212" y="174">0 of 22</text>
+
+  <!-- qwen3 1.7B -->
+  <text class="l" x="30" y="234">qwen3 1.7B</text>
+  <rect x="200" y="216" width="440" height="28" rx="4" fill="#534AB7"/>
+  <text class="v" x="650" y="234" fill="#ffffff" text-anchor="end">22 of 22</text>
+
+  <text class="s" x="30" y="284">Verdicts were correct in 11 of 11 cases for every model. They come from code, not from the model.</text>
+</svg>

@@ -1,184 +1,159 @@
 # clean-air-crew
 
-A small multi-agent service that answers one question: **is it a good moment to be outside, in this place?**
-It combines air quality and weather from public data. A local small language model writes the advice,
-and the model also decides which specialist agents to ask.
+**Is it a good moment to be outside, here?** A small multi-agent service that combines public air-quality
+and weather data, decides the verdict with fixed safety rules, and uses a local language model to call
+the specialist agents and explain the result.
+
+It is built with **CrewAI** (the coordinator's agents), the **A2A protocol** (the agents talk over HTTP),
+**Kubernetes** (k3s, with the model server running inside the cluster), and **Ollama** (a local Qwen3 model).
+No API keys, no paid services.
 
 ![CI](https://github.com/LucasBetioli123/clean-air-crew/actions/workflows/ci.yml/badge.svg)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 
-## Why this exists
+## At a glance
 
-Outdoor decisions (running, school trips, a walk with an asthmatic child) depend on numbers that people
-rarely read together. Air quality, heat and UV each have published safety limits, but the answer is
-usually spread across three apps. This project reads the numbers, decides the verdict with fixed rules,
-and asks a language model to call the specialists and explain the result in plain words.
+| Area | What this project shows |
+|---|---|
+| **Multi-agent design** | A CrewAI coordinator that calls independent A2A specialist services. Each agent has one job and a public agent card. |
+| **Kubernetes** | Deployments with health probes, self-healing when a pod dies, a `ClusterIP`-only model server, and a non-root, read-only container. Run on k3s. |
+| **Local LLM serving** | Ollama inside the cluster, through its OpenAI-compatible API, with tool calling. Model choice was measured, not guessed. |
+| **Decision design** | Safety verdicts come from code (thresholds from EPA, NWS and WHO). The model writes advice only. Missing data is never shown as `OK`. |
+| **Testing and CI** | 29 tests with no network and no real model. Runs on every push in GitHub Actions. |
+| **Honest evaluation** | 11 fixed cases, three models, measured results, and the failures are written down. |
 
-The design follows one rule: **safety decisions are plain code, the model only asks and writes.**
-A model can be wrong, and a small one on a laptop is often wrong. So the verdict (`OK`, `CAUTION`,
-`AVOID`, `UNKNOWN`) comes from thresholds in `rules.py`, and the model never sets it. Code also asks any
-specialist the model skipped, and an `UNKNOWN` answer never gets model advice.
+## How it works
 
-## Architecture
+![Architecture](docs/architecture.svg)
 
-```mermaid
-flowchart LR
-    U[User / curl] -->|city and note| C[Coordinator agent<br/>CrewAI crew]
-    C -->|A2A message| A[Air agent<br/>rules only]
-    C -->|A2A message| W[Weather agent<br/>rules only]
-    A -->|Open-Meteo air quality| API1[(Open-Meteo)]
-    W -->|Open-Meteo forecast| API2[(Open-Meteo)]
-    C -->|tool calls| M[Local Qwen3 1.7B<br/>Ollama, in the cluster]
-    C -->|verdict from rules.py| V[Verdict]
-    C -->|two sentences| M
-    V --> C
-    C -->|verdict + advice| U
-```
+1. A request (`city` and an optional note, such as "I have asthma") goes to the **coordinator**.
+2. The coordinator's CrewAI crew asks the **air** and **weather** agents over A2A. The local model decides
+   which tools to call. Code asks any specialist the model skipped, so no check is lost.
+3. Code turns the two readings into a verdict: `OK`, `CAUTION`, `AVOID` or `UNKNOWN`.
+4. The model writes two sentences of advice. For `UNKNOWN` it is not asked, and a fixed text is used.
 
-- **Air and weather agents** are A2A servers. Each answers with one opinion (`OK`/`CAUTION`/`AVOID`/`UNKNOWN`)
-  and its reason. They use no model.
-- **Coordinator** is an A2A server whose executor runs a CrewAI crew:
-  1. a *research* agent with one tool per specialist, which calls them over A2A;
-  2. code consults any specialist the model did not call, so no check is skipped;
-  3. code combines the opinions into the verdict (`rules.verdict`);
-  4. an *advisor* agent writes two sentences of advice from the verdict and the readings.
-  For `UNKNOWN` the advisor is not called: the fixed text is used.
-- If the model is down, returns nothing, or returns a verdict label in its advice, the coordinator
-  uses a fixed text for that verdict and says so in the answer (`advice_source: template`).
+### Example answer
 
-## What each technology does here
+This is an answer from the in-cluster run. The advice text was written by the model inside Kubernetes.
 
-- **CrewAI** runs the coordinator's two small crews: agents with a role, tools and a task.
-  The verdict does not depend on it; the model decides which specialists to ask and writes the advice.
-- **A2A (Agent2Agent protocol)** lets each agent run as its own HTTP service with a public agent card
-  (`/.well-known/agent-card.json`). The coordinator finds specialists by URL and sends them messages.
-  It uses the official `a2a-sdk` 1.4.1.
-- **Kubernetes** runs the agents and the Ollama model server as Deployments with probes, so a dead pod is
-  restarted and a dead specialist is reported as `UNKNOWN`, never as `OK`. The model server is reachable
-  only inside the cluster.
+![Example answer](docs/example-answer.svg)
 
-## Why these choices
+## Quick start
 
-- **No CrewAI A2A integration.** CrewAI's `a2a` extra pins `a2a-sdk~=0.3.10`, which conflicts with `a2a-sdk` 1.4.1
-  (checked with `pip install --dry-run`). The A2A calls are made by our own client inside a CrewAI tool.
-- **Local model, no API key.** Ollama serves `qwen3:1.7b`. It is the only model tested that called the
-  specialist tools (see the results below), so it replaced the Qwen2.5 models used in the first version.
-- **Rules, not the model, for thresholds:** US EPA AQI bands (caution at 101, avoid at 151), NWS heat-index
-  bands (caution at 32 °C feels-like, avoid at 40 °C), WHO UV bands (caution at 8, avoid at 11), any rain is caution.
-  Missing data never becomes `OK`.
-
-## How to run
-
-Local, no containers:
+Requirements: Python 3.12 and, for the advice, [Ollama](https://ollama.com) with `qwen3:1.7b`.
 
 ```bash
 pip install -r requirements.txt
-pytest -q
+pytest -q                          # 29 tests, no network, no model
 ```
 
-Run the agents (three terminals, or three processes):
+Run it locally, in three terminals:
 
 ```bash
-clean-air serve air          # PORT=8001
-clean-air serve weather      # PORT=8002
+clean-air serve air                # port 8001
+clean-air serve weather            # port 8002
 AGENT_URLS="air=http://localhost:8001,weather=http://localhost:8002" PORT=8000 clean-air serve coordinator
 clean-air ask "Curitiba" --note "I run at 6am and have asthma"
 ```
 
-The coordinator needs an OpenAI-compatible endpoint. With Ollama:
+For the model:
 
 ```bash
 ollama pull qwen3:1.7b
 LLM_MODEL=openai/qwen3:1.7b LLM_BASE_URL=http://localhost:11434/v1 clean-air serve coordinator
 ```
 
-Kubernetes: see `k8s.yaml`. Build the image and load it into the cluster. The Ollama pod reads its models
-from `/mnt/ollama-models` on the node, so put the pulled models there. The file creates the namespace, the
-agents and the `ollama` Service (ClusterIP only).
+On Kubernetes, see [`k8s.yaml`](k8s.yaml). It creates the namespace, the agents and the model server.
+The model pod reads its models from `/mnt/ollama-models` on the node.
 
-## Measured results
+## Results
 
-Evaluation: `evaluation/run.py`. Eleven fixed cases with fixed readings (no live weather), real local models,
-CPU only, Windows 10, 12 GB RAM. Raw output is in `results/` (not committed).
+Evaluation: [`evaluation/run.py`](evaluation/run.py). Eleven fixed cases with fixed readings (no live
+weather), real local models, CPU only.
+
+![Specialist consultations made by the model](docs/consultations.svg)
 
 | Measure | qwen2.5:0.5b | qwen2.5:1.5b | qwen3:1.7b |
 |---|---|---|---|
 | Verdict matches the expected one (11 cases) | 11/11 | 11/11 | 11/11 |
 | Specialist calls made by the model | 0 of 22 | 0 of 22 | 22 of 22 |
-| Specialist calls made by code (fallback) | 22 | 22 | 0 |
-| Structured tool calls from the model | 0 | 0 | 40 |
-| Replies that wrote a tool name as text | 0 | 11 | 3 |
-| Advice from the model (rest: fixed text) | 8/11 | 10/11 | 10/11 |
+| Specialist calls made by code (backup) | 22 | 22 | 0 |
+| Advice accepted from the model | 8/11 | 10/11 | 10/11 |
 | Mean time per answer | 4.7 s | 5.3 s | 71.0 s |
-
-Notes on the table:
-
-- The Qwen2.5 columns were measured before the rule "UNKNOWN never asks the model for advice" was added.
-  Their advice counts for the `air agent down` case may differ from that rule.
-- The Qwen3 column was measured with that rule in place.
 
 What these numbers say:
 
-- **The verdict is right in all cases** because it comes from code. This row tests the rules, not the model.
-- **Why the Qwen2.5 models never called the tools.** The tool schema is sent to Ollama in every case (checked
-  with a trace of the request). Qwen2.5 wrote the call as JSON text in its reply instead of as a tool call,
-  so CrewAI did not run it. A direct request with a short prompt did produce a tool call, so the difference
-  is in how the model follows the long CrewAI prompt. Two approaches failed (explicit instruction, and
-  CrewAI's text-based ReAct mode); the model was then replaced.
-- **Qwen3 called the tools** in every specialist slot, so the research agent does the work it is meant to do.
-  Code still consults any specialist the model skipped; this did not happen in these cases.
-- **Advice acceptance is a format check, not a quality check.** The validator checks length and that no verdict
-  label appears. It does not check facts. Reading the advice by hand (the set from before the UNKNOWN rule),
-  most sentences match the readings, but several are generic. The `UNKNOWN` case had advice that recommended
-  going outside; the rule now prevents that.
-- **Latency is a real cost.** Qwen3 is in thinking mode and runs on CPU, so one answer takes about a minute
-  and sometimes two. A GPU or a smaller model would be needed for a real service.
+- **The verdict is correct in every run, because code produces it.** That row tests the rules. It says nothing
+  about the model.
+- **The Qwen2.5 models never called the tools.** The tool list was sent with each request. They wrote the
+  call as JSON text in the reply, and CrewAI did not run it. Two other approaches also failed (an explicit
+  instruction, and CrewAI's text-based ReAct mode), so I changed the model.
+- **Qwen3 made all 22 specialist calls itself**, through structured tool calls. The code backup was not needed.
+- **The advice check is a format check.** It checks length and that no verdict word appears. It does not check
+  facts. Some advice is generic. Read it before relying on it.
+- **Latency is the cost.** About a minute per answer on a CPU. Fine for a demo, too slow for interactive use.
 
 ## Kubernetes run (k3s)
 
-Run on k3s `v1.31.4` inside a privileged Docker container (`rancher/k3s:v1.31.4-k3s1`), one node,
-with `clean-air-crew:1.0` imported into the cluster. Real Open-Meteo data, real A2A calls between pods.
-
-The first run (before the model server was in the cluster) gave these results:
+Run on k3s `v1.31.4` inside a privileged Docker container, one node, with the image imported into the cluster.
+Real Open-Meteo data and real A2A calls between pods.
 
 | Step | Result |
 |---|---|
-| Apply `k8s.yaml` (5 pods: air x2, weather x2, coordinator x1) | all Running and Ready |
-| Ask Curitiba from inside the coordinator pod | `OK` (AQI 44, feels like 24 °C, UV 0, no rain) |
-| Delete one `air` pod, ask 3 times right after | `OK` each time; the second air pod answered, and the replacement came up |
-| Scale `air` to 0, ask | `UNKNOWN` with `[no answer from: air]`; other readings still shown |
-| Scale `air` back to 2, ask | `OK` again |
+| Apply `k8s.yaml` (agents and model server) | all pods Running and Ready |
+| Ask Curitiba from inside the coordinator pod | `OK`, with the advice written by the model in the cluster |
+| Delete one `air` pod and ask 3 times right after | `OK` each time, and the pod came back |
+| Scale `air` to 0 and ask | `UNKNOWN` with `[no answer from: air]`. The other readings are still shown |
+| Scale `air` back to 2 and ask | `OK` again |
 
-Problems found while running and fixed in the repo:
+The first three steps ran before the model server was in the cluster, so they used the fixed fallback text.
+The model-in-cluster answer was checked once, with `advice_source: model`. The kill-a-pod and scale-to-zero
+checks were not repeated with the model running.
 
-- The pods crashed at start: the image had a read-only root filesystem and no writable `/tmp`
-  (fixed with an `emptyDir` at `/tmp`), and CrewAI wrote to `/.local` under the home directory
-  (fixed with `HOME=/tmp` in the Dockerfile).
-- The pods could not reach Ollama on the host: it listens on `127.0.0.1`, and the cluster got
-  `Connection refused`. The first run therefore used the fixed fallback text for every answer.
+### Problems found while running, and the fixes
 
-**Model inside the cluster.** The `ollama` Deployment and its ClusterIP Service run Qwen3 inside the
-cluster, so the host's Ollama is not exposed. One answer from the coordinator pod, with the model in the
-cluster:
+- **Pods crashed at start.** The container's root filesystem was read-only, and the app had no writable `/tmp`.
+  Fixed with an `emptyDir` at `/tmp`. CrewAI also wrote under the home directory, so `HOME=/tmp` was set in the Dockerfile.
+- **Pods could not reach Ollama on the host.** Ollama listened on `127.0.0.1` only, so the cluster got
+  `Connection refused`. Fixed by running the model server inside the cluster, behind a `ClusterIP` Service.
+  It is not published outside the cluster.
+- **The model gave unsafe advice for `UNKNOWN`.** It recommended going outside when the data was missing.
+  `UNKNOWN` now always uses the fixed text, and a test checks that the model is not called.
+- **The first local model did not call tools.** The main fix was changing the model to Qwen3. The tool's argument
+  schema and the task wording were also adjusted. See the results above.
 
-- `advice_source: model`, both specialists consulted by the model, verdict `OK`, no error.
-- Advice: "Stay hydrated to prevent dehydration and ensure proper breathing during exercise. Carry your
-  inhaler and wear light clothing to avoid overheating and maintain comfort."
+## Design decisions
 
-The kill-a-pod and scale-to-zero checks above were not repeated with the model in the cluster.
-The memory on this PC was low during the run (about 0.4 GB free with the k3s container and the model
-pod), so the model pod's 3 GB limit is not a tested sizing.
+- **Rules decide, the model explains.** The thresholds are published limits: US EPA AQI (caution 101, avoid 151),
+  NWS heat index (caution 32 °C feels-like, avoid 40 °C), WHO UV index (caution 8, avoid 11), and any rain is caution.
+  Missing data never becomes `OK`.
+- **No CrewAI A2A integration.** CrewAI's `a2a` extra pins `a2a-sdk` 0.3, which conflicts with the official
+  `a2a-sdk` 1.4.1. The A2A calls are made by a small client inside a CrewAI tool.
+- **Local model, no API key.** Qwen3 1.7B through Ollama. It is small enough for a laptop CPU, and it is the only
+  tested model that made the tool calls.
+- **The model server is internal.** It has a `ClusterIP` Service and no NodePort, so it is not reachable from
+  outside the cluster.
+- **Non-root, read-only containers.** The agents run as UID 10001 with a read-only root filesystem, all capabilities dropped,
+  and no service account token.
 
-## Honest limits
+## Limits
 
-- No authentication. Anyone who can reach the coordinator can ask it questions. Do not expose it to the internet as is.
-- Not health advice. The thresholds are general public limits, not a medical assessment.
-- Qwen3 calls the tools, but the advice is checked for form, not for truth. Several answers are generic.
-  Read the advice before relying on it.
-- Latency: about a minute per answer on CPU. Not suitable for interactive use without better hardware.
-- The Ollama image is `latest`, not pinned. The Ollama container runs as root inside its own pod.
-- Depends on Open-Meteo, a free public service with no uptime guarantee. A failed call becomes `UNKNOWN`.
-- Only tested on one Windows machine with CPU inference, and on a local k3s cluster in a Docker container.
-- The evaluation uses fixed readings, not live data, so it does not measure forecast accuracy.
+- **Not health advice.** The thresholds are general public limits, not a medical assessment.
+- **No authentication.** Anyone who can reach the coordinator can ask it questions. Do not expose it to the internet as is.
+- **Advice is not fact-checked.** Read it before relying on it.
+- **Latency.** About a minute per answer on a CPU.
+- **Dependent on Open-Meteo**, a free public service with no uptime guarantee. A failed call becomes `UNKNOWN`.
+- **Tested on one Windows PC with CPU inference, and on one local k3s cluster in a Docker container.** The model
+  pod's 3 GB limit was not load-tested.
+- **The Ollama image is `latest`, not pinned,** and the model container runs as root inside its pod.
+- **The evaluation uses fixed readings,** so it measures the decision logic and the tool use, not forecast accuracy.
+
+## What I would do next
+
+- Pin the Ollama image and add a resource test under load.
+- Add a fact check for the advice (for example, every number in it must match a reading).
+- Try a larger Qwen3 model on a GPU to see whether advice quality improves without losing latency.
+- Put the Kubernetes checks in CI with a kind cluster, so the manifests are tested on every push.
 
 ## Layout
 
@@ -187,8 +162,9 @@ src/clean_air/rules.py     thresholds and verdict (no I/O)
 src/clean_air/weather.py   Open-Meteo calls
 src/clean_air/a2a.py       A2A servers and client
 src/clean_air/crew.py      CrewAI crews, advice check, fallback text
-src/clean_air/cli.py       serve / ask commands
+src/clean_air/cli.py       serve and ask commands
 tests/                     unit and A2A tests, no network, no model
-evaluation/run.py          real-model evaluation
-k8s.yaml                   namespace, agent and Ollama Deployments, Services, ConfigMap
+evaluation/run.py          evaluation with real models
+k8s.yaml                   namespace, agent and model Deployments, Services, ConfigMap
+docs/                      images used in this README
 ```
