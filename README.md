@@ -40,7 +40,8 @@ recorded from real runs, unedited.
 
 ### Example answer
 
-This is an answer from the in-cluster run. The advice text was written by the model inside Kubernetes.
+This is one of the answers recorded for the demo ([`demo/answers.json`](demo/answers.json)), from a run on a laptop
+with fixed readings, outside the cluster.
 
 ![Example answer](docs/example-answer.svg)
 
@@ -142,7 +143,8 @@ model directory on the node. One request from the coordinator pod:
 
 - `advice_source: model`, both specialists asked by the model, verdict `OK`, no error.
 - Advice: "Stay hydrated to prevent dehydration and ensure proper breathing during exercise. Carry your
-  inhaler and wear light clothing to avoid overheating and maintain comfort."
+  inhaler and wear light clothing to avoid overheating and maintain comfort." The current code would reject this
+  text, because it mentions medication, and use the fixed text.
 
 This run checked one request only. The pod-kill and scale-to-zero steps were not repeated with the model running.
 

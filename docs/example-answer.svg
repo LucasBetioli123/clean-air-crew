@@ -1,27 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 290" width="680" height="290" role="img">
-  <title>Example answer from the in-cluster run</title>
-  <desc>An answer card for Curitiba with verdict OK, the note I run at 6am and have asthma, and two sentences of advice written by the model running inside the cluster.</desc>
+  <title>Example answer from a recorded local run</title>
+  <desc>An answer card with verdict CAUTION for a UV index of 9 and an air quality index of 41, the note I work outdoors all day, and two sentences of advice written by the model.</desc>
   <style>
     .h { font: 600 20px sans-serif; fill: #1a1a1a; }
     .p { font: 15px sans-serif; fill: #2C2C2A; }
     .s { font: 13px sans-serif; fill: #5F5E5A; }
     .f { font: 12px sans-serif; fill: #5F5E5A; }
-    .ok { font: 600 15px sans-serif; fill: #173404; }
+    .caution { font: 600 15px sans-serif; fill: #4A2B00; }
   </style>
   <rect width="680" height="290" fill="#ffffff"/>
   <rect x="20" y="16" width="640" height="258" rx="12" fill="#ffffff" stroke="#D3D1C7" stroke-width="1"/>
 
-  <text class="h" x="44" y="54">Curitiba</text>
-  <rect x="44" y="70" width="64" height="30" rx="15" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.8"/>
-  <text class="ok" x="76" y="90" text-anchor="middle">OK</text>
-  <text class="s" x="122" y="90">Verdict from rules.py. Advice written by qwen3:1.7b in the cluster.</text>
+  <text class="h" x="44" y="54">Air quality index is 41; UV index is 9</text>
+  <rect x="44" y="70" width="96" height="30" rx="15" fill="#FDEBC8" stroke="#9A6200" stroke-width="0.8"/>
+  <text class="caution" x="92" y="90" text-anchor="middle">CAUTION</text>
+  <text class="s" x="154" y="90">Verdict from rules.py. Advice written by qwen3:1.7b.</text>
 
-  <text class="s" x="44" y="124">Note: “I run at 6am and have asthma”</text>
+  <text class="s" x="44" y="124">Note: “I work outdoors all day”</text>
   <line x1="44" y1="140" x2="636" y2="140" stroke="#E7E7E7" stroke-width="1"/>
 
-  <text class="p" x="44" y="168">Stay hydrated to prevent dehydration and ensure proper breathing during</text>
-  <text class="p" x="44" y="192">exercise. Carry your inhaler and wear light clothing to avoid overheating</text>
-  <text class="p" x="44" y="216">and maintain comfort.</text>
+  <text class="p" x="44" y="168">Stay hydrated and use sunscreen with a high SPF to protect against the strong</text>
+  <text class="p" x="44" y="192">UV rays. Wear clothing that covers your skin and seek shade during the hottest</text>
+  <text class="p" x="44" y="216">parts of the day.</text>
 
-  <text class="f" x="44" y="256">advice_source: model. Both specialists were asked by the model. Readings change with the forecast.</text>
+  <text class="f" x="44" y="256">advice_source: model. Both specialists were asked by the model. Fixed test readings.</text>
 </svg>
