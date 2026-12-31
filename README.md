@@ -8,6 +8,12 @@ It is built with **CrewAI** (the coordinator's agents), the **A2A protocol** (th
 **Kubernetes** (k3s, with the model server running inside the cluster), and **Ollama** (a local Qwen3 model).
 No API keys, no paid services.
 
+**[Open the demo](https://lucasbetioli123.github.io/clean-air-crew/)** and ask about any city, with nothing to
+install. The weather is live and the rules run in your browser. The model cannot run there, so its answers were
+recorded from real runs, unedited.
+
+[![The demo: a city, its verdict, and the advice written by the model](demo/demo.jpg)](https://lucasbetioli123.github.io/clean-air-crew/)
+
 ![CI](https://github.com/LucasBetioli123/clean-air-crew/actions/workflows/ci.yml/badge.svg)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 
@@ -19,7 +25,7 @@ No API keys, no paid services.
 | **Kubernetes** | Deployments with health probes, self-healing when a pod dies, a `ClusterIP`-only model server, and a non-root, read-only container. Run on k3s. |
 | **Local LLM serving** | Ollama inside the cluster, through its OpenAI-compatible API, with tool calling. Model choice was measured, not guessed. |
 | **Decision design** | Safety verdicts come from code (thresholds from EPA, NWS and WHO). The model writes advice only. Missing data is never shown as `OK`. |
-| **Testing and CI** | 30 tests with no network and no real model. Runs on every push in GitHub Actions. |
+| **Testing and CI** | 32 tests with no network and no real model. Runs on every push in GitHub Actions. |
 | **Honest evaluation** | 11 fixed cases, three models, measured results, and the failures are written down. |
 
 ## How it works
@@ -49,7 +55,7 @@ cd clean-air-crew
 python -m venv .venv
 . .venv/bin/activate               # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -e ".[dev]"            # installs the clean-air command and pytest
-pytest -q                          # 30 tests, no network, no model
+pytest -q                          # 32 tests, no network, no model
 ```
 
 Start the three services, each in its own terminal:
@@ -85,7 +91,9 @@ The model pod reads its models from `/mnt/ollama-models` on the node.
 ## Results
 
 Evaluation: [`evaluation/run.py`](evaluation/run.py). Eleven fixed cases with fixed readings (no live
-weather), real local models, CPU only.
+weather), real local models, CPU only. These runs came before the advisor was given each agent's level next to its
+reading (see [Problems found](#problems-found-while-running-and-the-fixes)), and before
+advice that mentions medication was rejected, so the advice numbers may differ today.
 
 ![Specialist consultations made by the model](docs/consultations.svg)
 
@@ -105,8 +113,8 @@ What these numbers say:
   call as JSON text in the reply, and CrewAI did not run it. Two other approaches also failed (an explicit
   instruction, and CrewAI's text-based ReAct mode), so I changed the model.
 - **Qwen3 made all 22 specialist calls itself**, through structured tool calls. The code backup was not needed.
-- **The advice check is a format check.** It checks length and that no verdict word appears. It does not check
-  facts. Some advice is generic. Read it before relying on it.
+- **The advice check is simple.** It checks length, and that no verdict word and no medication appears. It does
+  not check facts. Some advice is generic. Read it before relying on it.
 - **Latency is the cost.** About a minute per answer on a CPU. Fine for a demo, too slow for interactive use.
 
 ## Kubernetes run (k3s)
@@ -147,6 +155,8 @@ This run checked one request only. The pod-kill and scale-to-zero steps were not
   It is not published outside the cluster.
 - **The model gave unsafe advice for `UNKNOWN`.** It recommended going outside when the data was missing.
   `UNKNOWN` now always uses the fixed text, and a test checks that the model is not called.
+- **The model called good air "poor".** The advisor received only "air quality index is 41" and guessed what 41
+  meant. It now receives the level that the rules gave to each reading.
 - **The first local model did not call tools.** The main fix was changing the model to Qwen3. The tool's argument
   schema and the task wording were also adjusted. See the results above.
 
@@ -167,6 +177,7 @@ This run checked one request only. The pod-kill and scale-to-zero steps were not
 ## Limits
 
 - **Not health advice.** The thresholds are general public limits, not a medical assessment.
+- **No limit for cold or wind.** The rules check heat, UV, rain and air. A dry day at -7 °C is `OK`.
 - **No authentication.** Anyone who can reach the coordinator can ask it questions. Do not expose it to the internet as is.
 - **Advice is not fact-checked.** Read it before relying on it.
 - **Latency.** About a minute per answer on a CPU.
@@ -193,6 +204,7 @@ src/clean_air/crew.py      CrewAI crews, advice check, fallback text
 src/clean_air/cli.py       serve and ask commands
 tests/                     unit and A2A tests, no network, no model
 evaluation/run.py          evaluation with real models
+demo/                      the browser demo: the page, the rules in JavaScript, the recorded answers and their recorder
 k8s.yaml                   namespace, agent and model Deployments, Services, ConfigMap
 docs/                      images used in this README
 ```

@@ -14,7 +14,7 @@ def test_weather_reports_only_the_worst_reason():
 
 def test_all_clear():
     opinions = {"air": judge_air(30), "weather": judge_weather(24, 2, 0)}
-    assert verdict(opinions) == ("OK", "air quality index is 30; it feels like 24 °C, UV index is 2, rain is 0.0 mm", [])
+    assert verdict(opinions) == ("OK", "air quality index is 30; it feels like 24 °C, UV index is 2, rain is 0 mm", [])
 
 
 def test_worst_opinion_wins():

@@ -3,7 +3,7 @@
 Who decides what:
 - Code (rules.py) computes the verdict from the A2A answers. The model never sets it.
 - Code consults any specialist the model did not call, so a safety check is never skipped.
-- The model writes two sentences of advice. Code rejects advice that contains a verdict label
+- The model writes two sentences of advice. Code rejects advice that contains a verdict label or mentions medication,
   and falls back to a fixed text for each verdict.
 """
 import asyncio
@@ -108,6 +108,8 @@ def check_advice(text):
         return "too long"
     if re.search(r"\b(OK|CAUTION|AVOID|UNKNOWN)\b", text):
         return "contains a verdict label"
+    if re.search(r"\b(medicat|medicine|inhaler)", text, re.I):  # that is for a doctor to say
+        return "mentions medication"
     return None
 
 
@@ -144,7 +146,9 @@ def answer(city, specialists, note="", llm=None):
             consulted_by[label] = "code"
 
     result, reasons, missing = verdict(results)
-    facts = {"city": place["name"], "verdict": result, "reasons": reasons or "none", "note": note or "none"}
+    # With the bare number, the model called an air index of 41 "poor". The level next to it stops that.
+    reported = "; ".join(f"{label}: {o['level']}, {o['reason']}" if o else f"{label}: no answer" for label, o in results.items())
+    facts = {"city": place["name"], "verdict": result, "reasons": reported, "note": note or "none"}
     advice, rejected = "", None
     if result != "UNKNOWN":  # missing data: the model must not reassure, so the fixed text is used
         try:

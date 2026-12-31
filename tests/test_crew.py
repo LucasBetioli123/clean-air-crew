@@ -109,6 +109,8 @@ def test_note_reaches_the_advisor(run):
 
     run(model_does_nothing, advise, note="I run at 6am with asthma")
     assert seen["note"] == "I run at 6am with asthma"
+    assert seen["reasons"].startswith("air: ok, air quality index is ")
+    assert "; weather: ok, it feels like " in seen["reasons"]
 
 
 def test_unknown_city_does_not_call_anything(run, monkeypatch):
@@ -122,6 +124,8 @@ def test_unknown_city_does_not_call_anything(run, monkeypatch):
     ("", "empty"),
     ("x" * 401, "too long"),
     ("CAUTION, take care.", "contains a verdict label"),
+    ("Use asthma medication as a precaution.", "mentions medication"),
+    ("Keep your inhaler with you.", "mentions medication"),
     ("Take a short walk and drink water.", None),
 ])
 def test_check_advice(text, reason):

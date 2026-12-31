@@ -17,7 +17,7 @@ def judge_weather(feels_like, uv, rain):
     checks = [
         (level(feels_like, 32, 40), f"it feels like {feels_like:.0f} °C"),
         (level(uv, 8, 11), f"UV index is {uv:.0f}"),
-        ("caution" if rain > 0 else "ok", f"rain is {rain:.1f} mm"),
+        ("caution" if rain > 0 else "ok", f"rain is {rain:g} mm"),
     ]
     worst = max((c[0] for c in checks), key=LEVELS.index)
     return {"level": worst, "reason": ", ".join(text for lvl, text in checks if lvl == worst)}
