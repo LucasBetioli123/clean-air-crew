@@ -1,0 +1,181 @@
+﻿apiVersion: v1
+kind: Namespace
+metadata:
+  name: clean-air
+---
+# The model runs outside the cluster (Ollama on the host). Set this to an address the pods can reach.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: llm
+  namespace: clean-air
+data:
+  LLM_BASE_URL: "http://LLM_HOST_PLACEHOLDER:11434/v1"
+  LLM_MODEL: "openai/qwen2.5:1.5b"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: air
+  namespace: clean-air
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: air}
+  template:
+    metadata:
+      labels: {app: air}
+    spec:
+      automountServiceAccountToken: false
+      volumes:
+        - {name: tmp, emptyDir: {}}
+      containers:
+        - name: agent
+          image: clean-air-crew:1.0
+          imagePullPolicy: IfNotPresent
+          args: [serve, air]
+          env:
+            - {name: PUBLIC_URL, value: "http://air:8000"}
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet: {path: /.well-known/agent-card.json, port: 8000}
+            periodSeconds: 3
+          livenessProbe:
+            httpGet: {path: /.well-known/agent-card.json, port: 8000}
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 50m, memory: 80Mi}
+            limits: {memory: 200Mi}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: air
+  namespace: clean-air
+spec:
+  selector: {app: air}
+  ports:
+    - port: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: weather
+  namespace: clean-air
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: weather}
+  template:
+    metadata:
+      labels: {app: weather}
+    spec:
+      automountServiceAccountToken: false
+      volumes:
+        - {name: tmp, emptyDir: {}}
+      containers:
+        - name: agent
+          image: clean-air-crew:1.0
+          imagePullPolicy: IfNotPresent
+          args: [serve, weather]
+          env:
+            - {name: PUBLIC_URL, value: "http://weather:8000"}
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet: {path: /.well-known/agent-card.json, port: 8000}
+            periodSeconds: 3
+          livenessProbe:
+            httpGet: {path: /.well-known/agent-card.json, port: 8000}
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 50m, memory: 80Mi}
+            limits: {memory: 200Mi}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: weather
+  namespace: clean-air
+spec:
+  selector: {app: weather}
+  ports:
+    - port: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: coordinator
+  namespace: clean-air
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: coordinator}
+  template:
+    metadata:
+      labels: {app: coordinator}
+    spec:
+      automountServiceAccountToken: false
+      volumes:
+        - {name: tmp, emptyDir: {}}
+      containers:
+        - name: agent
+          image: clean-air-crew:1.0
+          imagePullPolicy: IfNotPresent
+          args: [serve, coordinator]
+          env:
+            - {name: PUBLIC_URL, value: "http://coordinator:8000"}
+            - {name: AGENT_URLS, value: "air=http://air:8000,weather=http://weather:8000"}
+            - {name: CREWAI_TELEMETRY_OPT_OUT, value: "true"}
+            - {name: OTEL_SDK_DISABLED, value: "true"}
+          envFrom:
+            - configMapRef: {name: llm}
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet: {path: /.well-known/agent-card.json, port: 8000}
+            periodSeconds: 3
+          livenessProbe:
+            httpGet: {path: /.well-known/agent-card.json, port: 8000}
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 768Mi}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: coordinator
+  namespace: clean-air
+spec:
+  selector: {app: coordinator}
+  ports:
+    - port: 8000
