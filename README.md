@@ -19,7 +19,7 @@ No API keys, no paid services.
 | **Kubernetes** | Deployments with health probes, self-healing when a pod dies, a `ClusterIP`-only model server, and a non-root, read-only container. Run on k3s. |
 | **Local LLM serving** | Ollama inside the cluster, through its OpenAI-compatible API, with tool calling. Model choice was measured, not guessed. |
 | **Decision design** | Safety verdicts come from code (thresholds from EPA, NWS and WHO). The model writes advice only. Missing data is never shown as `OK`. |
-| **Testing and CI** | 29 tests with no network and no real model. Runs on every push in GitHub Actions. |
+| **Testing and CI** | 30 tests with no network and no real model. Runs on every push in GitHub Actions. |
 | **Honest evaluation** | 11 fixed cases, three models, measured results, and the failures are written down. |
 
 ## How it works
@@ -40,27 +40,41 @@ This is an answer from the in-cluster run. The advice text was written by the mo
 
 ## Quick start
 
-Requirements: Python 3.12 and, for the advice, [Ollama](https://ollama.com) with `qwen3:1.7b`.
+Requirements: Python 3.12. For the advice text, [Ollama](https://ollama.com) with `qwen3:1.7b`. Without
+Ollama the coordinator still answers, with the fixed advice text (`advice_source: template`).
 
 ```bash
-pip install -r requirements.txt
-pytest -q                          # 29 tests, no network, no model
+git clone https://github.com/LucasBetioli123/clean-air-crew
+cd clean-air-crew
+python -m venv .venv
+. .venv/bin/activate               # Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install -e ".[dev]"            # installs the clean-air command and pytest
+pytest -q                          # 30 tests, no network, no model
 ```
 
-Run it locally, in three terminals:
+Start the three services, each in its own terminal:
 
 ```bash
-clean-air serve air                # port 8001
-clean-air serve weather            # port 8002
+PORT=8001 clean-air serve air
+PORT=8002 clean-air serve weather
 AGENT_URLS="air=http://localhost:8001,weather=http://localhost:8002" PORT=8000 clean-air serve coordinator
+```
+
+Ask from a fourth terminal:
+
+```bash
 clean-air ask "Curitiba" --note "I run at 6am and have asthma"
 ```
 
-For the model:
+The `VAR=value command` form is bash syntax. In Windows PowerShell, set the variable first, for example
+`$env:PORT = "8001"`, then run the command.
+
+For the advice from the model, pull the model once, then start the coordinator with the model settings
+(the defaults already point to Ollama on `localhost:11434`):
 
 ```bash
 ollama pull qwen3:1.7b
-LLM_MODEL=openai/qwen3:1.7b LLM_BASE_URL=http://localhost:11434/v1 clean-air serve coordinator
+AGENT_URLS="air=http://localhost:8001,weather=http://localhost:8002" PORT=8000 LLM_MODEL=openai/qwen3:1.7b LLM_BASE_URL=http://localhost:11434/v1 clean-air serve coordinator
 ```
 
 On Kubernetes, see [`k8s.yaml`](k8s.yaml). It creates the namespace, the agents and the model server.
@@ -95,20 +109,32 @@ What these numbers say:
 
 ## Kubernetes run (k3s)
 
-Run on k3s `v1.31.4` inside a privileged Docker container, one node, with the image imported into the cluster.
-Real Open-Meteo data and real A2A calls between pods.
+Two runs on k3s `v1.31.4` inside a privileged Docker container, one node, with the images imported into the
+cluster. Real Open-Meteo data and real A2A calls between pods.
+
+### Run 1: agents only, no model in the cluster
+
+Every advice text in this run is the fixed fallback text, because the model server was not in the cluster yet.
+This run is where the failure checks were done.
 
 | Step | Result |
 |---|---|
-| Apply `k8s.yaml` (agents and model server) | all pods Running and Ready |
-| Ask Curitiba from inside the coordinator pod | `OK`, with the advice written by the model in the cluster |
+| Apply `k8s.yaml` (agents only) | all pods Running and Ready |
+| Ask Curitiba from inside the coordinator pod | `OK` (AQI 44, feels like 24 °C, UV 0, no rain), fixed advice text |
 | Delete one `air` pod and ask 3 times right after | `OK` each time, and the pod came back |
 | Scale `air` to 0 and ask | `UNKNOWN` with `[no answer from: air]`. The other readings are still shown |
 | Scale `air` back to 2 and ask | `OK` again |
 
-The first three steps ran before the model server was in the cluster, so they used the fixed fallback text.
-The model-in-cluster answer was checked once, with `advice_source: model`. The kill-a-pod and scale-to-zero
-checks were not repeated with the model running.
+### Run 2: model inside the cluster
+
+The `ollama` Deployment and its ClusterIP Service were added to `k8s.yaml`. The model was pulled into the
+model directory on the node. One request from the coordinator pod:
+
+- `advice_source: model`, both specialists asked by the model, verdict `OK`, no error.
+- Advice: "Stay hydrated to prevent dehydration and ensure proper breathing during exercise. Carry your
+  inhaler and wear light clothing to avoid overheating and maintain comfort."
+
+This run checked one request only. The pod-kill and scale-to-zero steps were not repeated with the model running.
 
 ### Problems found while running, and the fixes
 

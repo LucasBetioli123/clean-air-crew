@@ -39,7 +39,8 @@ def ask(url, city, note=""):
     return get_message_text(reply)
 
 
-def main(argv):
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
     if len(argv) >= 2 and argv[0] == "serve" and argv[1] in ("air", "weather", "coordinator"):
         port = int(os.environ.get("PORT", 8000))
         url = os.environ.get("PUBLIC_URL", f"http://localhost:{port}")
@@ -52,4 +53,4 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main()
