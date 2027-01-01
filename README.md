@@ -25,7 +25,7 @@ recorded from real runs, unedited.
 | **Kubernetes** | Deployments with health probes, self-healing when a pod dies, a `ClusterIP`-only model server, and a non-root, read-only container. Run on k3s. |
 | **Local LLM serving** | Ollama inside the cluster, through its OpenAI-compatible API, with tool calling. Model choice was measured, not guessed. |
 | **Decision design** | Safety verdicts come from code (thresholds from EPA, NWS and WHO). The model writes advice only. Missing data is never shown as `OK`. |
-| **Testing and CI** | 32 tests with no network and no real model. Runs on every push in GitHub Actions. |
+| **Testing and CI** | 35 tests with no network and no real model. Runs on every push in GitHub Actions. |
 | **Honest evaluation** | 11 fixed cases, three models, measured results, and the failures are written down. |
 
 ## How it works
@@ -56,7 +56,7 @@ cd clean-air-crew
 python -m venv .venv
 . .venv/bin/activate               # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -e ".[dev]"            # installs the clean-air command and pytest
-pytest -q                          # 32 tests, no network, no model
+pytest -q                          # 35 tests, no network, no model
 ```
 
 Start the three services, each in its own terminal:
@@ -182,6 +182,10 @@ This run checked one request only. The pod-kill and scale-to-zero steps were not
 - **No limit for cold or wind.** The rules check heat, UV, rain and air. A dry day at -7 °C is `OK`.
 - **No authentication.** Anyone who can reach the coordinator can ask it questions. Do not expose it to the internet as is.
 - **Advice is not fact-checked.** Read it before relying on it.
+- **Model replies are capped at 3,072 tokens, thinking included.** While recording the demo, one reply passed 9,000
+  tokens without ending. The longest normal one was about 2,200 (estimated from its duration). A reply that is empty or
+  stops mid-sentence is replaced by the fixed text. This was tested with a fake model server that cuts replies, not yet
+  with the real model.
 - **Latency.** About a minute per answer on a CPU.
 - **Dependent on Open-Meteo**, a free public service with no uptime guarantee. A failed call becomes `UNKNOWN`.
 - **Tested on one Windows PC with CPU inference, and on one local k3s cluster in a Docker container.** The model

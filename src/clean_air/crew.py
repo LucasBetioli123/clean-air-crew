@@ -3,8 +3,8 @@
 Who decides what:
 - Code (rules.py) computes the verdict from the A2A answers. The model never sets it.
 - Code consults any specialist the model did not call, so a safety check is never skipped.
-- The model writes two sentences of advice. Code rejects advice that contains a verdict label or mentions medication,
-  and falls back to a fixed text for each verdict.
+- The model writes two sentences of advice. Code rejects advice that contains a verdict label, mentions medication
+  or was cut off, and falls back to a fixed text for each verdict.
 """
 import asyncio
 import json
@@ -15,6 +15,7 @@ from typing import Any
 
 os.environ.setdefault("CREWAI_TRACING_ENABLED", "false")  # otherwise CrewAI waits for a y/N answer on a terminal
 from crewai import LLM, Agent, Crew, Process, Task  # noqa: E402
+from crewai.llms.base_llm import EmptyLLMResponseError  # noqa: E402
 from crewai.tools import BaseTool
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -37,6 +38,9 @@ def make_llm():
         api_key=os.environ.get("LLM_API_KEY", "ollama"),  # local Ollama ignores it; set a real key for a hosted API
         context_window_size=8192,
         temperature=0,
+        # Thinking counts too. The longest recorded call took an estimated 2,200 tokens; one call never ended. Prompt
+        # (about 600) plus this limit still fits the 4,096-token context Ollama used here.
+        max_tokens=3072,
     )
 
 
@@ -67,6 +71,8 @@ class AskSpecialist(BaseTool):
         return json.dumps(opinion) if opinion else f"The {self.label} agent did not answer."
 
 
+# Both agents use max_retry_limit=0: at temperature 0 a retry repeats the same endless reply. CrewAI still asks once more
+# after an empty one.
 def research(specialists, place, results, llm):
     tools = [
         AskSpecialist(name=f"ask_{label}_agent", description=f"Ask the {label} agent for its verdict on the place. Takes no arguments.",
@@ -77,7 +83,7 @@ def research(specialists, place, results, llm):
         role="Field Researcher",
         goal="Get every specialist agent's verdict for the place by calling each of your tools once.",
         backstory="You relay what the specialist agents report. You never judge the air or the weather yourself.",
-        tools=tools, llm=llm, max_iter=4, allow_delegation=False, verbose=False,
+        tools=tools, llm=llm, max_iter=4, allow_delegation=False, verbose=False, max_retry_limit=0,
     )
     # Explicit wording: with a vague instruction the small models answered without calling any tool.
     task = Task(description="You must call each of your tools now, one at a time, before you write anything. "
@@ -92,11 +98,14 @@ def advise(facts, llm):
         goal="Write two short, plain sentences of practical advice that fit the verdict and the person's note.",
         backstory="You help people decide whether to go outside. You give no medical diagnosis: for a health "
                   "condition, you tell them to ask a doctor. You never write a verdict word in capital letters.",
-        tools=[], llm=llm, max_iter=2, allow_delegation=False, verbose=False,
+        tools=[], llm=llm, max_iter=2, allow_delegation=False, verbose=False, max_retry_limit=0,
     )
     task = Task(description="Place: {city}. Verdict: {verdict}. Reasons: {reasons}. Person's note: {note}",
                 expected_output="Two short plain sentences.", agent=advisor)
-    return Crew(agents=[advisor], tasks=[task], process=Process.sequential, verbose=False).kickoff(inputs=facts).raw
+    try:
+        return Crew(agents=[advisor], tasks=[task], process=Process.sequential, verbose=False).kickoff(inputs=facts).raw
+    except EmptyLLMResponseError:  # it used up max_tokens while still thinking
+        return ""
 
 
 def check_advice(text):
@@ -110,6 +119,8 @@ def check_advice(text):
         return "contains a verdict label"
     if re.search(r"\b(medicat|medicine|inhaler)", text, re.I):  # that is for a doctor to say
         return "mentions medication"
+    if not re.search(r"[.!?][\"')*]*$", text):  # max_tokens stopped it in the middle of a sentence
+        return "cut off"
     return None
 
 

@@ -1,9 +1,11 @@
 """No test touches the network or a real model. Specialists run as real HTTP servers; weather data is fixed."""
+import os
 import socket
 import threading
 import time
 
-import pytest
+os.environ.setdefault("OTEL_SDK_DISABLED", "true")  # CrewAI would send telemetry
+import pytest  # noqa: E402
 import uvicorn
 
 from clean_air import weather

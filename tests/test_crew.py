@@ -1,5 +1,8 @@
 """The crew logic with the model replaced by fakes. The A2A specialists are real servers."""
+import json
 import socket
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
@@ -113,6 +116,48 @@ def test_note_reaches_the_advisor(run):
     assert "; weather: ok, it feels like " in seen["reasons"]
 
 
+@pytest.fixture
+def cut_model(monkeypatch):
+    """A model server that stops every reply at the token limit. Yields the reply text to send and the requests it got."""
+    reply, requests = {"content": ""}, []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            requests.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+            body = json.dumps({"id": "1", "object": "chat.completion", "created": 1, "model": "fake", "choices": [
+                {"index": 0, "finish_reason": "length", "message": {"role": "assistant", **reply}}]}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setenv("LLM_BASE_URL", f"http://127.0.0.1:{server.server_port}/v1")
+    yield reply, requests
+    server.shutdown()
+    server.server_close()
+
+
+@pytest.mark.parametrize("content,rejected,most_requests", [
+    ("", "empty", 4),  # all tokens spent on thinking; CrewAI asks each agent once more
+    ("Stay in the shade and", "cut off", 2),
+])
+def test_reply_cut_at_the_token_limit_falls_back(cut_model, start, world, content, rejected, most_requests):
+    world["us_aqi"] = 180
+    reply, requests = cut_model
+    reply["content"] = content
+    result = answer("Curitiba", {"air": start("air"), "weather": start("weather")})
+    assert [r.get("max_tokens") for r in requests] == [3072] * len(requests)  # researcher and advisor both send it
+    assert {bool(r.get("tools")) for r in requests} == {True, False} and len(requests) <= most_requests
+    assert result.verdict == "AVOID" and result.advice == FALLBACK["AVOID"]
+    assert result.advice_source == "template" and result.advice_rejected == rejected
+
+
 def test_unknown_city_does_not_call_anything(run, monkeypatch):
     called = []
     monkeypatch.setattr(crew, "research", lambda *a: called.append("research"))
@@ -126,6 +171,7 @@ def test_unknown_city_does_not_call_anything(run, monkeypatch):
     ("CAUTION, take care.", "contains a verdict label"),
     ("Use asthma medication as a precaution.", "mentions medication"),
     ("Keep your inhaler with you.", "mentions medication"),
+    ("Take a short walk and drink", "cut off"),
     ("Take a short walk and drink water.", None),
 ])
 def test_check_advice(text, reason):
