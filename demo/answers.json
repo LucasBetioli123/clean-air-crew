@@ -1656,6 +1656,1349 @@
      "rejected": null
     }
    ]
+  },
+  {
+   "air": "caution",
+   "weather": "caution:heat",
+   "readings": {
+    "feels": 35,
+    "uv": 3,
+    "rain": 0,
+    "aqi": 120
+   },
+   "verdict": "CAUTION",
+   "reasons": "it feels like 35 °C; air quality index is 120",
+   "missing": [],
+   "consulted_by": {
+    "weather": "model",
+    "air": "model"
+   },
+   "seconds": 55.7,
+   "steps": [
+    {
+     "who": "researcher",
+     "from": 3.02,
+     "to": 12.92,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "weather",
+     "from": 12.98,
+     "to": 16.66,
+     "reply": {
+      "level": "caution",
+      "reason": "it feels like 35 °C"
+     }
+    },
+    {
+     "who": "air",
+     "from": 12.98,
+     "to": 16.83,
+     "reply": {
+      "level": "caution",
+      "reason": "air quality index is 120"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 16.9,
+     "to": 24.28,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "weather",
+     "from": 24.34,
+     "to": 28.37,
+     "reply": {
+      "level": "caution",
+      "reason": "it feels like 35 °C"
+     }
+    },
+    {
+     "who": "air",
+     "from": 24.3,
+     "to": 28.47,
+     "reply": {
+      "level": "caution",
+      "reason": "air quality index is 120"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 28.54,
+     "to": 34.77,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "air",
+     "from": 34.85,
+     "to": 39.11,
+     "reply": {
+      "level": "caution",
+      "reason": "air quality index is 120"
+     }
+    },
+    {
+     "who": "weather",
+     "from": 34.9,
+     "to": 39.15,
+     "reply": {
+      "level": "caution",
+      "reason": "it feels like 35 °C"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 39.26,
+     "to": 46.81,
+     "calls": []
+    },
+    {
+     "who": "advisor",
+     "from": 47.36,
+     "to": 55.47,
+     "calls": []
+    }
+   ],
+   "advice": [
+    {
+     "note": "",
+     "text": "Stay hydrated and wear lightweight, breathable clothing to cope with the high temperature. Avoid prolonged outdoor activity due to the elevated air quality index.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I run at 6am and have asthma",
+     "text": "Avoid strenuous exercise when air quality is at 120, as it may worsen asthma symptoms. Stay hydrated and wear light clothing to cope with the high temperature.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I am taking my kids to the park",
+     "text": "If the heat is intense, stay hydrated and limit direct sun exposure. Check air quality alerts and avoid outdoor activities when levels are high.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I work outdoors all day",
+     "text": "Stay hydrated throughout the day to mitigate the effects of high temperatures. Take frequent breaks in shaded areas to reduce exposure to poor air quality.",
+     "source": "model",
+     "rejected": null
+    }
+   ]
+  },
+  {
+   "air": "caution",
+   "weather": "caution:uv",
+   "readings": {
+    "feels": 24,
+    "uv": 9,
+    "rain": 0,
+    "aqi": 120
+   },
+   "verdict": "CAUTION",
+   "reasons": "air quality index is 120; UV index is 9",
+   "missing": [],
+   "consulted_by": {
+    "air": "model",
+    "weather": "model"
+   },
+   "seconds": 125.3,
+   "steps": [
+    {
+     "who": "researcher",
+     "from": 5.52,
+     "to": 17.5,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "air",
+     "from": 17.74,
+     "to": 25.93,
+     "reply": {
+      "level": "caution",
+      "reason": "air quality index is 120"
+     }
+    },
+    {
+     "who": "weather",
+     "from": 17.75,
+     "to": 25.97,
+     "reply": {
+      "level": "caution",
+      "reason": "UV index is 9"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 26.1,
+     "to": 37.88,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "air",
+     "from": 38.01,
+     "to": 43.15,
+     "reply": {
+      "level": "caution",
+      "reason": "air quality index is 120"
+     }
+    },
+    {
+     "who": "weather",
+     "from": 38.1,
+     "to": 44.2,
+     "reply": {
+      "level": "caution",
+      "reason": "UV index is 9"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 44.32,
+     "to": 59.91,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "weather",
+     "from": 59.98,
+     "to": 65.61,
+     "reply": {
+      "level": "caution",
+      "reason": "UV index is 9"
+     }
+    },
+    {
+     "who": "air",
+     "from": 59.94,
+     "to": 67.07,
+     "reply": {
+      "level": "caution",
+      "reason": "air quality index is 120"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 67.27,
+     "to": 84.2,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "air",
+     "from": 84.69,
+     "to": 90.6,
+     "reply": {
+      "level": "caution",
+      "reason": "air quality index is 120"
+     }
+    },
+    {
+     "who": "weather",
+     "from": 84.68,
+     "to": 90.68,
+     "reply": {
+      "level": "caution",
+      "reason": "UV index is 9"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 90.82,
+     "to": 105.69,
+     "calls": []
+    },
+    {
+     "who": "advisor",
+     "from": 106.66,
+     "to": 124.62,
+     "calls": []
+    }
+   ],
+   "advice": [
+    {
+     "note": "",
+     "text": "If you are outdoors, limit direct sun exposure and use sunscreen with high protection to mitigate UV risks. Avoid prolonged exposure to air pollution, as the quality index indicates hazardous levels that may affect respiratory health.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I run at 6am and have asthma",
+     "text": "Avoid prolonged exposure to air pollution and high UV levels by wearing a mask and using sunscreen during your run. Take extra precautions to protect your asthma by staying indoors if possible and using a mask when outdoors.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I am taking my kids to the park",
+     "text": "If you're taking your kids to the park, stay indoors or wear a mask to protect against the high air quality index. Use sunscreen and wear protective clothing to avoid the strong UV index.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I work outdoors all day",
+     "text": "Stay hydrated throughout the day to support your body's functions, and use a broad-spectrum sunscreen with an SPF of at least 30 to protect against the high UV index.",
+     "source": "model",
+     "rejected": null
+    }
+   ]
+  },
+  {
+   "air": "caution",
+   "weather": "caution:rain",
+   "readings": {
+    "feels": 24,
+    "uv": 3,
+    "rain": 1.5,
+    "aqi": 120
+   },
+   "verdict": "CAUTION",
+   "reasons": "air quality index is 120; rain is 1.5 mm",
+   "missing": [],
+   "consulted_by": {
+    "air": "model",
+    "weather": "model"
+   },
+   "seconds": 68.3,
+   "steps": [
+    {
+     "who": "researcher",
+     "from": 8.29,
+     "to": 22.64,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "air",
+     "from": 22.96,
+     "to": 28.23,
+     "reply": {
+      "level": "caution",
+      "reason": "air quality index is 120"
+     }
+    },
+    {
+     "who": "weather",
+     "from": 23.2,
+     "to": 32.01,
+     "reply": {
+      "level": "caution",
+      "reason": "rain is 1.5 mm"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 32.06,
+     "to": 50.42,
+     "calls": []
+    },
+    {
+     "who": "advisor",
+     "from": 51.99,
+     "to": 67.2,
+     "calls": []
+    }
+   ],
+   "advice": [
+    {
+     "note": "",
+     "text": "If the air quality index is 120, limit outdoor activities to reduce exposure to pollutants. Carry an umbrella for light rain to avoid getting caught outdoors.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I run at 6am and have asthma",
+     "text": "If the air quality index is 120, avoid prolonged outdoor activity to prevent respiratory strain. Check local air quality alerts before running, as light pollution may affect your asthma.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I am taking my kids to the park",
+     "text": "If the air quality index is 120, limit outdoor activity to reduce exposure to pollutants. Keep an umbrella ready for light rain to ensure safety for your children.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I work outdoors all day",
+     "text": "If air quality is poor, take regular breaks to avoid exposure. Stay dry during light rain to prevent discomfort.",
+     "source": "model",
+     "rejected": null
+    }
+   ]
+  },
+  {
+   "air": "caution",
+   "weather": "caution:heat+uv",
+   "readings": {
+    "feels": 35,
+    "uv": 9,
+    "rain": 0,
+    "aqi": 120
+   },
+   "verdict": "CAUTION",
+   "reasons": "it feels like 35 °C, UV index is 9; air quality index is 120",
+   "missing": [],
+   "consulted_by": {
+    "weather": "model",
+    "air": "model"
+   },
+   "seconds": 64.8,
+   "steps": [
+    {
+     "who": "researcher",
+     "from": 6.65,
+     "to": 21.23,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "weather",
+     "from": 21.35,
+     "to": 28.88,
+     "reply": {
+      "level": "caution",
+      "reason": "it feels like 35 °C, UV index is 9"
+     }
+    },
+    {
+     "who": "air",
+     "from": 21.33,
+     "to": 29.0,
+     "reply": {
+      "level": "caution",
+      "reason": "air quality index is 120"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 29.04,
+     "to": 45.69,
+     "calls": []
+    },
+    {
+     "who": "advisor",
+     "from": 46.91,
+     "to": 64.09,
+     "calls": []
+    }
+   ],
+   "advice": [
+    {
+     "note": "",
+     "text": "Stay hydrated and avoid prolonged exposure to direct sunlight during peak hours, as the high temperature and UV index may increase the risk of heat-related illnesses. Limit outdoor activity due to the extremely poor air quality index, which can exacerbate health risks.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I run at 6am and have asthma",
+     "text": "If you run at 6am, stay hydrated and wear sunscreen to protect against the high UV index, as the heat can exacerbate asthma symptoms. Avoid strenuous activities when air quality is at 120, as poor air pollution may worsen respiratory conditions.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I am taking my kids to the park",
+     "text": "If you're taking your kids to the park, stay hydrated and use sunscreen to protect against the high UV index. Avoid prolonged exposure to the heat, as the air quality is poor and could affect everyone's health.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I work outdoors all day",
+     "text": "Stay hydrated by drinking water regularly, and wear lightweight, breathable clothing to protect against the high UV index and heat. Take frequent breaks in shaded areas to avoid overheating and ensure adequate ventilation.",
+     "source": "model",
+     "rejected": null
+    }
+   ]
+  },
+  {
+   "air": "caution",
+   "weather": "caution:heat+rain",
+   "readings": {
+    "feels": 35,
+    "uv": 3,
+    "rain": 1.5,
+    "aqi": 120
+   },
+   "verdict": "CAUTION",
+   "reasons": "air quality index is 120; it feels like 35 °C, rain is 1.5 mm",
+   "missing": [],
+   "consulted_by": {
+    "air": "model",
+    "weather": "model"
+   },
+   "seconds": 156.0,
+   "steps": [
+    {
+     "who": "researcher",
+     "from": 6.04,
+     "to": 18.3,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "air",
+     "from": 18.33,
+     "to": 23.21,
+     "reply": {
+      "level": "caution",
+      "reason": "air quality index is 120"
+     }
+    },
+    {
+     "who": "weather",
+     "from": 18.34,
+     "to": 24.34,
+     "reply": {
+      "level": "caution",
+      "reason": "it feels like 35 °C, rain is 1.5 mm"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 24.37,
+     "to": 40.05,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "weather",
+     "from": 40.2,
+     "to": 44.97,
+     "reply": {
+      "level": "caution",
+      "reason": "it feels like 35 °C, rain is 1.5 mm"
+     }
+    },
+    {
+     "who": "air",
+     "from": 40.21,
+     "to": 45.95,
+     "reply": {
+      "level": "caution",
+      "reason": "air quality index is 120"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 46.0,
+     "to": 59.93,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "air",
+     "from": 60.15,
+     "to": 65.48,
+     "reply": {
+      "level": "caution",
+      "reason": "air quality index is 120"
+     }
+    },
+    {
+     "who": "weather",
+     "from": 60.19,
+     "to": 65.5,
+     "reply": {
+      "level": "caution",
+      "reason": "it feels like 35 °C, rain is 1.5 mm"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 65.54,
+     "to": 105.76,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "weather",
+     "from": 105.88,
+     "to": 114.31,
+     "reply": {
+      "level": "caution",
+      "reason": "it feels like 35 °C, rain is 1.5 mm"
+     }
+    },
+    {
+     "who": "air",
+     "from": 105.87,
+     "to": 114.39,
+     "reply": {
+      "level": "caution",
+      "reason": "air quality index is 120"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 114.44,
+     "to": 136.83,
+     "calls": []
+    },
+    {
+     "who": "advisor",
+     "from": 138.56,
+     "to": 155.33,
+     "calls": []
+    }
+   ],
+   "advice": [
+    {
+     "note": "",
+     "text": "Stay indoors during peak sunlight hours to avoid heat stress. Avoid prolonged exposure to the elements due to light rain and high air quality.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I run at 6am and have asthma",
+     "text": "If you choose to run, ensure adequate hydration and consider avoiding the activity during peak heat hours. Always monitor air quality and weather conditions closely, as high AQI and elevated temperatures may increase respiratory strain.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I am taking my kids to the park",
+     "text": "If you take your kids to the park, avoid prolonged exposure to the high air quality index, as it may cause respiratory discomfort. Stay hydrated and seek shade to mitigate the heat and light rain, which could be uncomfortable for children.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I work outdoors all day",
+     "text": "If possible, take breaks in shaded areas to reduce exposure to high air quality. Stay hydrated and avoid prolonged exposure to the heat and light rain.",
+     "source": "model",
+     "rejected": null
+    }
+   ]
+  },
+  {
+   "air": "caution",
+   "weather": "caution:uv+rain",
+   "readings": {
+    "feels": 24,
+    "uv": 9,
+    "rain": 1.5,
+    "aqi": 120
+   },
+   "verdict": "CAUTION",
+   "reasons": "UV index is 9, rain is 1.5 mm; air quality index is 120",
+   "missing": [],
+   "consulted_by": {
+    "weather": "model",
+    "air": "model"
+   },
+   "seconds": 61.8,
+   "steps": [
+    {
+     "who": "researcher",
+     "from": 5.98,
+     "to": 20.69,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "weather",
+     "from": 20.97,
+     "to": 26.97,
+     "reply": {
+      "level": "caution",
+      "reason": "UV index is 9, rain is 1.5 mm"
+     }
+    },
+    {
+     "who": "air",
+     "from": 20.97,
+     "to": 27.09,
+     "reply": {
+      "level": "caution",
+      "reason": "air quality index is 120"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 27.14,
+     "to": 43.57,
+     "calls": []
+    },
+    {
+     "who": "advisor",
+     "from": 44.59,
+     "to": 61.73,
+     "calls": []
+    }
+   ],
+   "advice": [
+    {
+     "note": "",
+     "text": "If you are outdoors, apply broad-spectrum sunscreen with a high SPF and reapply every two hours, especially during peak UV hours. Avoid prolonged exposure to air quality levels exceeding 100, as they can cause respiratory discomfort.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I run at 6am and have asthma",
+     "text": "1. Use broad-spectrum sunscreen with a high SPF and wear a hat to protect against the high UV index.  \n2. Stay hydrated and monitor air quality; avoid prolonged exposure to polluted air, especially if you have asthma.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I am taking my kids to the park",
+     "text": "Apply sunscreen and wear protective clothing to shield against the high UV index, and stay hydrated to cope with the air quality level of 120. Avoid prolonged exposure to the sun and ensure children are dressed appropriately for the weather.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I work outdoors all day",
+     "text": "Stay hydrated and wear protective clothing to mitigate UV exposure and rain. Take regular breaks to avoid prolonged exposure to poor air quality.",
+     "source": "model",
+     "rejected": null
+    }
+   ]
+  },
+  {
+   "air": "caution",
+   "weather": "caution:heat+uv+rain",
+   "readings": {
+    "feels": 35,
+    "uv": 9,
+    "rain": 1.5,
+    "aqi": 120
+   },
+   "verdict": "CAUTION",
+   "reasons": "it feels like 35 °C, UV index is 9, rain is 1.5 mm; air quality index is 120",
+   "missing": [],
+   "consulted_by": {
+    "weather": "model",
+    "air": "model"
+   },
+   "seconds": 96.1,
+   "steps": [
+    {
+     "who": "researcher",
+     "from": 6.02,
+     "to": 20.91,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "weather",
+     "from": 21.24,
+     "to": 28.48,
+     "reply": {
+      "level": "caution",
+      "reason": "it feels like 35 °C, UV index is 9, rain is 1.5 mm"
+     }
+    },
+    {
+     "who": "air",
+     "from": 21.31,
+     "to": 28.49,
+     "reply": {
+      "level": "caution",
+      "reason": "air quality index is 120"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 28.54,
+     "to": 46.17,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "weather",
+     "from": 46.36,
+     "to": 53.79,
+     "reply": {
+      "level": "caution",
+      "reason": "it feels like 35 °C, UV index is 9, rain is 1.5 mm"
+     }
+    },
+    {
+     "who": "air",
+     "from": 46.35,
+     "to": 54.02,
+     "reply": {
+      "level": "caution",
+      "reason": "air quality index is 120"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 54.07,
+     "to": 74.17,
+     "calls": []
+    },
+    {
+     "who": "advisor",
+     "from": 75.34,
+     "to": 95.36,
+     "calls": []
+    }
+   ],
+   "advice": [
+    {
+     "note": "",
+     "text": "Stay hydrated and use sunscreen to protect against the high UV index and heat. Avoid prolonged exposure to the sun and ensure adequate shade to mitigate the risk of heat-related health issues.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I run at 6am and have asthma",
+     "text": "If you run at 6am, stay hydrated and wear sunscreen to protect against the high UV index. Avoid strenuous activities in the heat and check air quality alerts to ensure safety.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I am taking my kids to the park",
+     "text": "If you take your kids to the park, stay hydrated and wear sunscreen to protect against the high UV index. Avoid prolonged exposure to the hot weather and poor air quality, especially for sensitive individuals.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I work outdoors all day",
+     "text": "Stay hydrated throughout the day to prevent heat-related illnesses. Use sunscreen with a high SPF and wear protective clothing to mitigate the risk of sunburn. Avoid prolonged exposure to the sun during peak hours and take regular breaks in shaded areas to reduce heat stress. Limit physical activity when air quality is poor to minimize health risks.",
+     "source": "model",
+     "rejected": null
+    }
+   ]
+  },
+  {
+   "air": "caution",
+   "weather": "avoid:heat",
+   "readings": {
+    "feels": 42,
+    "uv": 3,
+    "rain": 0,
+    "aqi": 120
+   },
+   "verdict": "AVOID",
+   "reasons": "air quality index is 120; it feels like 42 °C",
+   "missing": [],
+   "consulted_by": {
+    "air": "model",
+    "weather": "model"
+   },
+   "seconds": 65.8,
+   "steps": [
+    {
+     "who": "researcher",
+     "from": 10.81,
+     "to": 24.0,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "air",
+     "from": 24.62,
+     "to": 31.96,
+     "reply": {
+      "level": "caution",
+      "reason": "air quality index is 120"
+     }
+    },
+    {
+     "who": "weather",
+     "from": 24.62,
+     "to": 32.44,
+     "reply": {
+      "level": "avoid",
+      "reason": "it feels like 42 °C"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 32.51,
+     "to": 48.73,
+     "calls": []
+    },
+    {
+     "who": "advisor",
+     "from": 50.2,
+     "to": 65.23,
+     "calls": []
+    }
+   ],
+   "advice": [
+    {
+     "note": "",
+     "text": "If the air quality index is 120, avoid outdoor activities to prevent health risks. Stay indoors during the heat of 42°C to avoid discomfort and potential heat-related issues.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I run at 6am and have asthma",
+     "text": "Avoid running in the morning due to high air quality index and extreme heat. Stay hydrated and wear lightweight clothing to mitigate heat stress while managing asthma.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I am taking my kids to the park",
+     "text": "If the air quality index is 120, avoid outdoor activities to prevent health risks. Stay indoors or in a shaded area to avoid the high temperature.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I work outdoors all day",
+     "text": "If the air quality index is 120, it is unsafe to be outdoors, and the heat of 42°C makes outdoor work uncomfortable and risky. Avoid prolonged exposure to the harsh weather conditions to prevent health risks.",
+     "source": "model",
+     "rejected": null
+    }
+   ]
+  },
+  {
+   "air": "caution",
+   "weather": "avoid:uv",
+   "readings": {
+    "feels": 24,
+    "uv": 12,
+    "rain": 0,
+    "aqi": 120
+   },
+   "verdict": "AVOID",
+   "reasons": "UV index is 12; air quality index is 120",
+   "missing": [],
+   "consulted_by": {
+    "weather": "model",
+    "air": "model"
+   },
+   "seconds": 69.1,
+   "steps": [
+    {
+     "who": "researcher",
+     "from": 7.05,
+     "to": 22.93,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "weather",
+     "from": 22.99,
+     "to": 30.63,
+     "reply": {
+      "level": "avoid",
+      "reason": "UV index is 12"
+     }
+    },
+    {
+     "who": "air",
+     "from": 22.98,
+     "to": 31.09,
+     "reply": {
+      "level": "caution",
+      "reason": "air quality index is 120"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 31.13,
+     "to": 45.06,
+     "calls": []
+    },
+    {
+     "who": "advisor",
+     "from": 47.24,
+     "to": 68.58,
+     "calls": []
+    }
+   ],
+   "advice": [
+    {
+     "note": "",
+     "text": "Avoid being outdoors during peak sunlight hours due to the extremely high UV index. Stay indoors or use sunscreen and protective clothing to mitigate the risk of sunburn.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I run at 6am and have asthma",
+     "text": "Avoid prolonged exposure to direct sunlight due to the extreme UV index of 12 and stay hydrated to mitigate air quality risks of 120. Wear protective clothing and sunscreen to reduce UV exposure, and ensure adequate ventilation during exercise to manage asthma symptoms.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I am taking my kids to the park",
+     "text": "If the UV index is 12, use broad-spectrum sunscreen with SPF 30 or higher and wear protective clothing to prevent skin damage. Stay indoors or limit exposure when air quality is 120, as it may pose health risks for children.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I work outdoors all day",
+     "text": "Avoid prolonged exposure to direct sunlight by wearing protective clothing and applying broad-spectrum sunscreen with an SPF of at least 30. Take regular breaks in shaded areas to reduce UV exposure and minimize air pollution risks.",
+     "source": "model",
+     "rejected": null
+    }
+   ]
+  },
+  {
+   "air": "caution",
+   "weather": "avoid:heat+uv",
+   "readings": {
+    "feels": 42,
+    "uv": 12,
+    "rain": 0,
+    "aqi": 120
+   },
+   "verdict": "AVOID",
+   "reasons": "it feels like 42 °C, UV index is 12; air quality index is 120",
+   "missing": [],
+   "consulted_by": {
+    "weather": "model",
+    "air": "model"
+   },
+   "seconds": 74.6,
+   "steps": [
+    {
+     "who": "researcher",
+     "from": 15.47,
+     "to": 31.41,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "weather",
+     "from": 32.08,
+     "to": 42.36,
+     "reply": {
+      "level": "avoid",
+      "reason": "it feels like 42 °C, UV index is 12"
+     }
+    },
+    {
+     "who": "air",
+     "from": 32.07,
+     "to": 42.43,
+     "reply": {
+      "level": "caution",
+      "reason": "air quality index is 120"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 42.47,
+     "to": 57.46,
+     "calls": []
+    },
+    {
+     "who": "advisor",
+     "from": 58.84,
+     "to": 73.8,
+     "calls": []
+    }
+   ],
+   "advice": [
+    {
+     "note": "",
+     "text": "If the heat feels unbearable, it's best to stay indoors to avoid dehydration and heat-related illnesses. Avoid outdoor activities due to the extremely high air quality index, which poses health risks.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I run at 6am and have asthma",
+     "text": "Avoid outdoor activities due to extreme heat and poor air quality. Stay hydrated and monitor asthma symptoms, consulting a doctor if necessary.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I am taking my kids to the park",
+     "text": "If the heat and UV index are too high, it's best to stay indoors to avoid discomfort and health risks. When going outside, ensure kids are protected from the sun and exposed to adequate hydration.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I work outdoors all day",
+     "text": "Avoid prolonged exposure to the sun during peak hours due to the high UV index and extreme heat. Monitor your health closely as the air quality is severely poor, which can exacerbate respiratory issues.",
+     "source": "model",
+     "rejected": null
+    }
+   ]
+  },
+  {
+   "air": "caution",
+   "weather": "off",
+   "readings": {
+    "feels": 24,
+    "uv": 3,
+    "rain": 0,
+    "aqi": 120
+   },
+   "verdict": "CAUTION",
+   "reasons": "air quality index is 120",
+   "missing": [
+    "weather"
+   ],
+   "consulted_by": {
+    "weather": "model",
+    "air": "model"
+   },
+   "seconds": 59.1,
+   "steps": [
+    {
+     "who": "researcher",
+     "from": 8.13,
+     "to": 23.4,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "weather",
+     "from": 23.87,
+     "to": 30.97,
+     "reply": null
+    },
+    {
+     "who": "air",
+     "from": 23.79,
+     "to": 32.49,
+     "reply": {
+      "level": "caution",
+      "reason": "air quality index is 120"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 32.54,
+     "to": 45.22,
+     "calls": []
+    },
+    {
+     "who": "advisor",
+     "from": 46.14,
+     "to": 58.46,
+     "calls": []
+    }
+   ],
+   "advice": [
+    {
+     "note": "",
+     "text": "If the air quality index is 120, limit outdoor activity to reduce exposure to harmful pollutants. Avoid prolonged exposure to the outdoors to minimize health risks due to poor air quality.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I run at 6am and have asthma",
+     "text": "If the air quality index is 120, avoid prolonged outdoor activity during peak pollution hours. Consider rescheduling runs to earlier in the day to minimize exposure to harmful pollutants.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I am taking my kids to the park",
+     "text": "Stay indoors if possible due to poor air quality. Check the weather forecast before heading to the park.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I work outdoors all day",
+     "text": "If the air quality index is 120, wear a mask and limit exposure to outdoor activities. Check the weather forecast before starting work to avoid harmful conditions.",
+     "source": "model",
+     "rejected": null
+    }
+   ]
+  },
+  {
+   "air": "avoid",
+   "weather": "ok",
+   "readings": {
+    "feels": 24,
+    "uv": 3,
+    "rain": 0,
+    "aqi": 170
+   },
+   "verdict": "AVOID",
+   "reasons": "air quality index is 170; it feels like 24 °C, UV index is 3, rain is 0 mm",
+   "missing": [],
+   "consulted_by": {
+    "air": "model",
+    "weather": "model"
+   },
+   "seconds": 186.5,
+   "steps": [
+    {
+     "who": "researcher",
+     "from": 6.82,
+     "to": 22.17,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "air",
+     "from": 22.4,
+     "to": 30.04,
+     "reply": {
+      "level": "avoid",
+      "reason": "air quality index is 170"
+     }
+    },
+    {
+     "who": "weather",
+     "from": 22.53,
+     "to": 30.36,
+     "reply": {
+      "level": "ok",
+      "reason": "it feels like 24 °C, UV index is 3, rain is 0 mm"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 30.41,
+     "to": 47.31,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "weather",
+     "from": 47.71,
+     "to": 53.77,
+     "reply": {
+      "level": "ok",
+      "reason": "it feels like 24 °C, UV index is 3, rain is 0 mm"
+     }
+    },
+    {
+     "who": "air",
+     "from": 47.71,
+     "to": 55.5,
+     "reply": {
+      "level": "avoid",
+      "reason": "air quality index is 170"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 55.64,
+     "to": 72.98,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "air",
+     "from": 73.16,
+     "to": 79.48,
+     "reply": {
+      "level": "avoid",
+      "reason": "air quality index is 170"
+     }
+    },
+    {
+     "who": "weather",
+     "from": 73.23,
+     "to": 80.54,
+     "reply": {
+      "level": "ok",
+      "reason": "it feels like 24 °C, UV index is 3, rain is 0 mm"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 80.59,
+     "to": 104.02,
+     "calls": [
+      "ask_air_agent",
+      "ask_weather_agent"
+     ]
+    },
+    {
+     "who": "air",
+     "from": 104.52,
+     "to": 112.05,
+     "reply": {
+      "level": "avoid",
+      "reason": "air quality index is 170"
+     }
+    },
+    {
+     "who": "weather",
+     "from": 104.58,
+     "to": 112.09,
+     "reply": {
+      "level": "ok",
+      "reason": "it feels like 24 °C, UV index is 3, rain is 0 mm"
+     }
+    },
+    {
+     "who": "researcher",
+     "from": 112.16,
+     "to": 127.56,
+     "calls": []
+    },
+    {
+     "who": "advisor",
+     "from": 128.66,
+     "to": 185.39,
+     "calls": []
+    }
+   ],
+   "advice": [
+    {
+     "note": "",
+     "text": "Avoid being outdoors due to poor air quality. The UV index is moderate, but the air quality is the primary concern.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I run at 6am and have asthma",
+     "text": "Avoid outdoor activity due to the high air quality index of 170, which can exacerbate asthma symptoms. The UV index of 3 is mild, but the air quality remains a primary concern.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I am taking my kids to the park",
+     "text": "If the air quality index is 170, it is advisable to limit outdoor activity to avoid potential health risks. Keep your kids hydrated and monitor their comfort levels, as the warm weather may affect their energy and focus.",
+     "source": "model",
+     "rejected": null
+    },
+    {
+     "note": "I work outdoors all day",
+     "text": "If possible, schedule outdoor work during times of lower air quality, such as early morning or late afternoon. Take regular breaks in shaded areas to reduce exposure to pollutants.",
+     "source": "model",
+     "rejected": null
+    }
+   ]
   }
  ]
 }
